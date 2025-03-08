@@ -1,7 +1,7 @@
 # 스마트디바이스란?
 스마트 디바이스는 인터넷에 연결되어 데이터를 송수신하고, 다양한 기능을 자동화하거나 원격으로 제어할 수 있는 기기입니다. 이러한 장치는 일반적으로 센서, 소프트웨어, 인터넷 연결을 활용하여 사용자가 더 편리하게 삶을 살 수 있도록 도와줍니다.
 
-<img src="https://search.pstatic.net/common/?src=http%3A%2F%2Fblogfiles.naver.net%2FMjAxNzA2MjZfNjAg%2FMDAxNDk4NDgzNDIxMjQy.z9i8UQABmK5C0wn_LT-RdtUNf8zVSRWExYjxmFzgD-wg.kBV_bkQkuYIXyEqPQbw3WjIO76SUrtM5iDIBtSG85bQg.JPEG.gowori%2F3.jpg&type=sc960_832" width="400" height="450"/> <img src="https://search.pstatic.net/common/?src=http%3A%2F%2Fblogfiles.naver.net%2FMjAyNTAxMTVfMzIg%2FMDAxNzM2OTQwMjQzNDE4.9TxoDdC7rAVbAkZjmq4xm55ay6k2jT2BnmMZMx30Dkcg.XBorNSlcf8SYV79ALtqLoCIXRQM32FqJM0V5VTbDWxUg.JPEG%2F%25B0%25C7%25B0%25AD%25C0%25BB_%25B0%25FC%25B8%25AE%25C7%25CF%25B4%25C2_%25B8%25F0%25BD%25C0.jpg&type=sc960_832" width="400" height="450"/>
+<img src="https://search.pstatic.net/common/?src=http%3A%2F%2Fblogfiles.naver.net%2FMjAxNzA2MjZfNjAg%2FMDAxNDk4NDgzNDIxMjQy.z9i8UQABmK5C0wn_LT-RdtUNf8zVSRWExYjxmFzgD-wg.kBV_bkQkuYIXyEqPQbw3WjIO76SUrtM5iDIBtSG85bQg.JPEG.gowori%2F3.jpg&type=sc960_832" width="450" height="450"/> <img src="https://search.pstatic.net/common/?src=http%3A%2F%2Fblogfiles.naver.net%2FMjAyNTAxMTVfMzIg%2FMDAxNzM2OTQwMjQzNDE4.9TxoDdC7rAVbAkZjmq4xm55ay6k2jT2BnmMZMx30Dkcg.XBorNSlcf8SYV79ALtqLoCIXRQM32FqJM0V5VTbDWxUg.JPEG%2F%25B0%25C7%25B0%25AD%25C0%25BB_%25B0%25FC%25B8%25AE%25C7%25CF%25B4%25C2_%25B8%25F0%25BD%25C0.jpg&type=sc960_832" width="400" height="450"/>
 
 ## 스마트 디바이스의 특징
 
