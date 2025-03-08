@@ -1,7 +1,7 @@
 # 스마트디바이스란?
 스마트 디바이스는 인터넷에 연결되어 데이터를 송수신하고, 다양한 기능을 자동화하거나 원격으로 제어할 수 있는 기기입니다. 이러한 장치는 일반적으로 센서, 소프트웨어, 인터넷 연결을 활용하여 사용자가 더 편리하게 삶을 살 수 있도록 도와줍니다.
 
-<img src="https://private-user-images.githubusercontent.com/29499419/413509185-3257a6ee-1e1f-4336-b7f4-d51fbac0be11.png?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3NDE0MjE3MzQsIm5iZiI6MTc0MTQyMTQzNCwicGF0aCI6Ii8yOTQ5OTQxOS80MTM1MDkxODUtMzI1N2E2ZWUtMWUxZi00MzM2LWI3ZjQtZDUxZmJhYzBiZTExLnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNTAzMDglMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjUwMzA4VDA4MTAzNFomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPTBmMzc1YmY2OTUzOGI1YTkwM2Y0OTI2YjVjZWFjNmM5NDExMjJlMDgxM2IxNTkxNjdkYzY3MGUxYzZjMmNhYTYmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0In0.NN40_9q5IwPhIMxPIC_7aAi8fp6iY-OFdyHU8UVkiUE" width="400" height="400"/>
+<img src="https://private-user-images.githubusercontent.com/29499419/413509185-3257a6ee-1e1f-4336-b7f4-d51fbac0be11.png?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3NDE0MjE3MzQsIm5iZiI6MTc0MTQyMTQzNCwicGF0aCI6Ii8yOTQ5OTQxOS80MTM1MDkxODUtMzI1N2E2ZWUtMWUxZi00MzM2LWI3ZjQtZDUxZmJhYzBiZTExLnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNTAzMDglMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjUwMzA4VDA4MTAzNFomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPTBmMzc1YmY2OTUzOGI1YTkwM2Y0OTI2YjVjZWFjNmM5NDExMjJlMDgxM2IxNTkxNjdkYzY3MGUxYzZjMmNhYTYmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0In0.NN40_9q5IwPhIMxPIC_7aAi8fp6iY-OFdyHU8UVkiUE" width="450" height="450"/>
 
 ## 스마트 디바이스의 특징
 
@@ -60,6 +60,8 @@
 # IoT (Internet of Things, 사물인터넷)란?
 
 IoT는 "사물인터넷"의 약자로, 다양한 물리적인 기기들이 인터넷을 통해 서로 연결되어 데이터를 교환하고, 자동으로 처리할 수 있는 기술을 말합니다. 이러한 기기들은 센서, 소프트웨어, 네트워크 연결 등을 이용해 정보를 수집하고, 이를 바탕으로 자동화된 행동을 수행하거나 원격으로 제어할 수 있습니다.
+
+<img src="https://media.istockphoto.com/id/1201108897/ko/%EB%B2%A1%ED%84%B0/%EC%8A%A4%EB%A7%88%ED%8A%B8-%ED%99%88-%EC%95%84%EC%9D%B4%EC%86%8C%EB%A9%94%ED%8A%B8%EB%A6%AD-%EC%88%9C%EC%84%9C%EB%8F%84.jpg?s=1024x1024&w=is&k=20&c=TCmcQZiLb4tUnvCWPxwAZ9_kMHawzzJospuzFeAgedQ=" width="500" height="500"/>
 
 ## IoT의 주요 특징
 
