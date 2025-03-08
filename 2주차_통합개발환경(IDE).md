@@ -1,4 +1,4 @@
-# 통합개발환경(IDE) 강의자료
+# 통합개발환경(IDE) 소개자료
 ## 1. 통합개발환경(IDE) 개요
 ### 1.1 IDE란?
 * IDE(Integrated Development Environment)는 소프트웨어 개발을 위한 도구들을 하나의 인터페이스에서 제공하는 소프트웨어이다.
