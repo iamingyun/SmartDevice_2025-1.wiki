@@ -91,7 +91,7 @@ WiFi.softAP("ESP32-AP", "ap_password");
 </body>
 </html>
 
-## ✔ 간단한 웹서버 실습
+## ✔ 실습1. 간단한 웹서버 실습
 ESP32를 사용하여 ip주소를 할당받은 후 브라우저에 입력하면 **"Hello from ESP32!"** 를 출력하는 실습을 하자.
 웹서버 실습을 하기에 앞서 웹서버 개념에 대해서 알아보자
 ### 웹서버란?
@@ -100,7 +100,8 @@ ESP32를 사용하여 ip주소를 할당받은 후 브라우저에 입력하면 
 ---
 ### 실습 진행
 
-### 1. ESP32를 포트에 연결 후 아래 코드를 업로드한다.
+### 1. ESP32를 포트에 연결 후 아래 코드를 업로드한다. 
+>(코드에 현재 연결된 와이파이나 연결할 와이파이의 SSID와 와이파이 비밀번호를 입력한다.)
 
 ```cpp
 #include <WiFi.h>
@@ -135,9 +136,169 @@ void loop() {
 
 ### ⚠️ (※ 실습하는 WiFi환경에 맞게 ssid와 password를 설정합니다. ESP32는 2G대역만 지원하므로 5G대역 ssid는 입력하지 않습니다.)
 
-![스크린샷 2025-04-09 174355](https://github.com/user-attachments/assets/7851bf4a-f4a1-4306-a055-4e12eec6a410)
-성공하면 이처럼 ESP32에 할당된 ip주소가 나오게 된다. 그 후 브라우저에 할당된 ip주소를 입력하게 되면
-![스크린샷 2025-04-11 204014](https://github.com/user-attachments/assets/448c72c8-d0df-49ca-8c68-fbea759ef368)
-**Hello from ESP32!** 라는 문구를 볼 수 있다.
+<img src="https://github.com/user-attachments/assets/7851bf4a-f4a1-4306-a055-4e12eec6a410" width="400" height="300"/>
+
+### 2. 성공하면 이처럼 ESP32에 할당된 ip주소가 나오게 된다. 그 후 브라우저에 할당된 ip주소를 입력하게 한다.
+
+---
+
+### 실습 결과
+
+<img src="https://github.com/user-attachments/assets/448c72c8-d0df-49ca-8c68-fbea759ef368" width="400" height="300"/>
+
+* **Hello from ESP32!** 라는 문구를 볼 수 있다.
+
+### ⚠️ 주의사항
+* 📶 **핫스팟은 2.4GHz 대역에서만 작동**
+    * 아이폰의 경우:
+`설정 > 개인용 핫스팟 > 최대 호환성` 옵션을 활성화
+* 🌐 **웹 접속은 같은 네트워크(핫스팟)에 연결된 기기에서만 가능**
+* 시리얼 모니터에 `. . .`이 계속 뜨면 ESP32가 WiFi 연결하지 못하고 계속 시도 중이라는 것이다.
+* 🧠 **와이파이 SSID와 비밀번호를 오타없이 입력했는지 확인한다.(대소문자 구분)**
+* 🖥️ 사파리(Safari)에서 접속이 안 될 경우 **Chrome 브라우저 사용 권장**
+* 📟 시리얼 모니터를 통해 IP 주소 확인 필수
+* 🔌 LED 핀(GPIO2)은 보드마다 동작 여부 다를 수 있음 → 외장 LED 사용 추천
+* 🧵 `readStringUntil('\r')`로 한 줄만 읽으므로, 추가 요청 분석이 필요한 경우 `client.readString()`으로 변경 고려
+
+---
+
+## ✔ 실습2. LED 제어 웹서버 실습
+
+### 1. 라이브러리 매니저에서 `ESP Async WebServer` 와 `Async TCP` 를 설치한다.
+
+<img src="https://github.com/user-attachments/assets/a551c1f3-242d-4bbd-8f84-1f32255676a3" width="300" height="300"/>
+<img src="https://github.com/user-attachments/assets/9e804a13-9ff2-4a47-8773-6d2ad52796ff" width="300" height="300"/>
+
+### 2. 라이브러리 설치 후 아래 코드를 업로드한다.
+
+```cpp
+// Import required libraries
+#include <WiFi.h>
+#include <AsyncTCP.h>
+#include <ESPAsyncWebServer.h>
+
+// Replace with your network credentials
+const char* ssid = "iPhone";
+const char* password = "asdf1234";
+
+// 현재 출력 상태를 저장하는 보조 변수
+String output2State = "off";
+
+// GPIO 핀에 출력 변수 할당
+const int output2 = 2;
+
+// Create AsyncWebServer object on port 80
+AsyncWebServer server(80);
+
+const char index_html[] PROGMEM = R"rawliteral(
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <style>
+    html { font-family: Helvetica; display: inline-block; 
+            margin: 0px auto; text-align: center; }
+    .button { background-color: #4CAF50; border: none; 
+              color: white; padding: 16px 40px; text-decoration: none; 
+              font-size: 30px; margin: 2px; cursor: pointer; }
+    .button2 { background-color: #555555; }
+  </style>
+</head>
+<body>
+  <h1>ESP32 웹 서버</h1>
+  <p>GPIO 2 - 상태 %STATE%</p>
+  %BUTTON%
+</body>
+</html>
+)rawliteral";
+
+// Replaces placeholder with button section in your web page
+String processor(const String& var){
+  //Serial.println(var);
+  if(var == "STATE")
+  {
+    return output2State;
+  }
+  if(var == "BUTTON"){
+    String buttons = "";
+    
+    if (output2State == "off")
+    {
+      buttons += "<p><a href=\"/2/on\"> \
+                  <button class=\"button\">ON</button></a></p>";
+    }
+    else
+    {
+      buttons += "<p><a href=\"/2/off\"> \
+                  <button class=\"button button2\">OFF</button></a></p>";
+    }
+    return buttons;
+  }
+  return String();
+}
+
+void setup(){
+  // Serial port for debugging purposes
+  Serial.begin(115200);
+  delay(3000);
+
+  // 출력 변수를 출력으로 초기화
+  pinMode(output2, OUTPUT);
+  // 출력을 LOW로 설정
+  digitalWrite(output2, LOW);
+  
+  // SSID와 비밀번호로 Wi-Fi 네트워크에 연결
+  Serial.print("연결 중: ");
+  Serial.println(ssid);
+  WiFi.begin(ssid, password);
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+  // 로컬 IP 주소 출력 및 웹 서버 시작
+  Serial.println("");
+  Serial.println("Wi-Fi 연결됨.");
+  Serial.println("IP 주소: ");
+  Serial.println(WiFi.localIP());
+  
+  // Route for root / web page
+  server.on("/", HTTP_GET, [](AsyncWebServerRequest *request){
+    request->send_P(200, "text/html", index_html, processor);
+  });
+
+  // Send a GET request to <ESP_IP>/2/on 
+  server.on("/2/on", HTTP_GET, [] (AsyncWebServerRequest *request) {
+    Serial.println("GPIO 2 ON");
+    output2State = "on";
+    digitalWrite(output2, HIGH);
+    request->send_P(200, "text/html", index_html, processor);
+  });
+
+  // Send a GET request to <ESP_IP>/2/off
+  server.on("/2/off", HTTP_GET, [] (AsyncWebServerRequest *request) {
+    Serial.println("GPIO 2 OFF");
+    output2State = "off";
+    digitalWrite(output2, LOW);
+    request->send_P(200, "text/html", index_html, processor);
+  });
+  
+  // Start server
+  server.begin();
+}
+
+void loop() {
+
+}
+```
+
+---
+
+### 실습 결과
+https://github.com/user-attachments/assets/d072c07e-70fe-49c0-a75a-2b961d6c2ee5
+
+* 이처럼 ON/OFF 버튼을 통해서 LED를 제어할 수 있다.
+
 
 
