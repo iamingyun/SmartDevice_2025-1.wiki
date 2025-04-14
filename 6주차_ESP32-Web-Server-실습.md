@@ -92,7 +92,52 @@ WiFi.softAP("ESP32-AP", "ap_password");
 </html>
 
 ## ✔ 간단한 웹서버 실습
+ESP32를 사용하여 ip주소를 할당받은 후 브라우저에 입력하면 **"Hello from ESP32!"** 를 출력하는 실습을 하자.
 웹서버 실습을 하기에 앞서 웹서버 개념에 대해서 알아보자
 ### 웹서버란?
 웹서버는 클라이언트(브라우저)의 요청을 받아 웹페이지를 제공하는 역할을 한다. ESP32는 간단한 웹서버를 구동해 다양한 센서 정보 제공 및 제어가 가능하다.
+
+---
+### 실습 진행
+
+### 1. ESP32를 포트에 연결 후 아래 코드를 업로드한다.
+
+```cpp
+#include <WiFi.h>
+
+const char* ssid = "YourSSID"; // 연결할 Wi-Fi의 SSID를 입력합니다.
+const char* password = "YourPassword"; // Wi-Fi의 비밀번호를 입력합니다.
+
+WiFiServer server(80);
+
+void setup() {
+  Serial.begin(115200);
+  WiFi.begin(ssid, password);
+
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(1000);
+    Serial.println("Connecting...");
+  }
+
+  Serial.println(WiFi.localIP());
+  server.begin();
+}
+
+void loop() {
+  WiFiClient client = server.available();
+  if (client) {
+    client.println("Hello from ESP32!");
+    delay(10);
+    client.stop();
+  }
+}
+```
+
+### ⚠️ (※ 실습하는 WiFi환경에 맞게 ssid와 password를 설정합니다. ESP32는 2G대역만 지원하므로 5G대역 ssid는 입력하지 않습니다.)
+
+![스크린샷 2025-04-09 174355](https://github.com/user-attachments/assets/7851bf4a-f4a1-4306-a055-4e12eec6a410)
+성공하면 이처럼 ESP32에 할당된 ip주소가 나오게 된다. 그 후 브라우저에 할당된 ip주소를 입력하게 되면
+![스크린샷 2025-04-11 204014](https://github.com/user-attachments/assets/448c72c8-d0df-49ca-8c68-fbea759ef368)
+**Hello from ESP32!** 라는 문구를 볼 수 있다.
+
 
