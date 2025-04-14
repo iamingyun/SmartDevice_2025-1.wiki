@@ -188,8 +188,8 @@ void loop() {
 #include <ESPAsyncWebServer.h>
 
 // Replace with your network credentials
-const char* ssid = "iPhone";
-const char* password = "asdf1234";
+const char* ssid = "YourSSID";
+const char* password = "YourPassword";
 
 // 현재 출력 상태를 저장하는 보조 변수
 String output2State = "off";
