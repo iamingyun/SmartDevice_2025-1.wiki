@@ -1,6 +1,16 @@
 # 6주차 실습
 오늘은 ESP32 WiFi 모드를 사용하여 웹서버 구현과 내장 LED 제어하는 웹서버 실습을 해볼 것이다.
 
+## :bookmark_tabs: 실습 목적
+* ESP32가 Wi-Fi 네트워크에 접속하여 IP 주소를 할당받고, 브라우저에서 접근 가능한 웹 서버를 구동하는 방법을 익힌다.
+* ESP Async WebServer 및 Async TCP 라이브러리를 사용하여 웹 페이지에서 버튼 클릭을 통해 ESP32의 내장 LED를 ON/OFF하는 방법을 실습한다.
+
+### 🔍 실습을 위한 준비물
+* ESP32
+* ESP32 확장 실드
+* ESP Async WebServer, Async TCP 라이브러리 (Arduino Library Manager에서 설치)
+* Wi-Fi 네트워크 환경
+
 ## 🌐 ESP32 WiFi 모드란?
 ESP32는 강력한 Wi-Fi 기능을 내장하고 있어서, 무선 네트워크에 연결하거나 자체적으로 Wi-Fi 네트워크를 생성할 수 있다. 이 기능을 통해 다양한 IoT 응용이 가능해지는데, 크게 **STA 모드(Station 모드)** 와 **AP 모드(Access Point 모드)** 로 구분된다.
 
@@ -91,7 +101,7 @@ WiFi.softAP("ESP32-AP", "ap_password");
 </body>
 </html>
 
-## ✔ 실습1. 간단한 웹서버 실습
+## ✔ 실습1. 기본 웹 서버에 "Hello from ESP32!" 출력하는 실습
 ESP32를 사용하여 ip주소를 할당받은 후 브라우저에 입력하면 **"Hello from ESP32!"** 를 출력하는 실습을 하자.
 웹서버 실습을 하기에 앞서 웹서버 개념에 대해서 알아보자
 ### 웹서버란?
@@ -162,7 +172,7 @@ void loop() {
 
 ---
 
-## ✔ 실습2. LED 제어 웹서버 실습
+## ✔ 실습2. 웹 페이지에서 버튼으로 LED 제어하는 실습
 
 ### 1. 라이브러리 매니저에서 `ESP Async WebServer` 와 `Async TCP` 를 설치한다.
 
@@ -300,5 +310,9 @@ https://github.com/user-attachments/assets/d072c07e-70fe-49c0-a75a-2b961d6c2ee5
 
 * 이처럼 ON/OFF 버튼을 통해서 LED를 제어할 수 있다.
 
+> ## 느낀점
+이번 실습을 통해 ESP32가 Wi-Fi에 연결되어 웹 서버를 구동할 수 있음을 확인하였으며, HTML 기반의 간단한 웹 인터페이스를 통해 물리적 장치(내장 LED)를 제어할 수 있음을 체험했다. ESPAsyncWebServer 라이브러리를 사용함으로써 비동기 방식으로 빠르고 효율적인 웹 서버를 구현할 수 있다는 점도 장점이다.
+
+실습 과정에서 HTML 페이지를 직접 구성하고, 요청 URL에 따라 처리하는 방식(GET 요청 처리)을 이해하게 되었으며, 이는 향후 IoT 기기 제어 및 센서 데이터를 웹 상에 시각화할 때 매우 유용할 것으로 판단된다.
 
 
