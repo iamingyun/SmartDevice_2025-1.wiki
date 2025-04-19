@@ -172,7 +172,7 @@ void loop() {
 
 ---
 
-## ✔ 실습2. 웹 페이지에서 버튼으로 LED 제어하는 실습
+## ✔ 실습2-1. 웹 페이지에서 버튼으로 LED 제어하는 실습
 
 ### 1. 라이브러리 매니저에서 `ESP Async WebServer` 와 `Async TCP` 를 설치한다.
 
@@ -309,6 +309,107 @@ void loop() {
 https://github.com/user-attachments/assets/d072c07e-70fe-49c0-a75a-2b961d6c2ee5
 
 * 이처럼 ON/OFF 버튼을 통해서 LED를 제어할 수 있다.
+
+---
+
+## ✔ 실습2-1. 텍스트 기반 내장 LED 제어 웹 서버
+* 웹 브라우저에서 http://ESP32_IP/에 접속하면 GPIO 상태를 단순한 텍스트 형식으로 보여주고,
+/2/on, /2/off 경로를 통해 GPIO 2번 핀을 ON/OFF 할 수 있다.
+* 아래는 HTML이나 CSS 없이 텍스트 기반으로 실습할 수 있도록 변형한 코드이다.
+
+### ✅ 텍스트 기반 코드
+
+```cpp
+#include <WiFi.h>
+#include <AsyncTCP.h>
+#include <ESPAsyncWebServer.h>
+
+// Wi-Fi 접속 정보
+const char* ssid = "네트워크_SSID";
+const char* password = "네트워크_비밀번호";
+
+// GPIO 상태 저장 변수
+String output2State = "off";
+const int output2 = 2;
+
+// 비동기 웹서버 객체 생성
+AsyncWebServer server(80);
+
+void setup() {
+  Serial.begin(115200);
+  delay(3000);
+
+  pinMode(output2, OUTPUT);
+  digitalWrite(output2, LOW); // 기본 OFF
+
+  Serial.print("Wi-Fi 연결 중: ");
+  Serial.println(ssid);
+
+  WiFi.begin(ssid, password);
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+
+  Serial.println("\nWi-Fi 연결됨");
+  Serial.print("IP 주소: ");
+  Serial.println(WiFi.localIP());
+
+  // 루트 페이지 - 현재 상태 표시
+  server.on("/", HTTP_GET, [](AsyncWebServerRequest *request){
+    String message = "ESP32 GPIO 제어 페이지\n\n";
+    message += "현재 GPIO 2 상태: " + output2State + "\n\n";
+    message += "GPIO 2를 ON 하려면 /2/on\n";
+    message += "GPIO 2를 OFF 하려면 /2/off\n";
+    request->send(200, "text/plain; charset=utf-8", message);
+  });
+
+  // GPIO 2 ON
+  server.on("/2/on", HTTP_GET, [](AsyncWebServerRequest *request){
+    digitalWrite(output2, HIGH);
+    output2State = "on";
+    Serial.println("GPIO 2 ON");
+    request->send(200, "text/plain", "GPIO 2 is now ON\n");
+  });
+
+  // GPIO 2 OFF
+  server.on("/2/off", HTTP_GET, [](AsyncWebServerRequest *request){
+    digitalWrite(output2, LOW);
+    output2State = "off";
+    Serial.println("GPIO 2 OFF");
+    request->send(200, "text/plain", "GPIO 2 is now OFF\n");
+  });
+
+  server.begin();
+}
+
+void loop() {
+  // 비동기 웹 서버이므로 loop 내용 없음
+}
+```
+
+## ✅ 한글 깨짐 발생시 해결방법
+웹 서버에서 글자 깨짐 현상이 발생한다면 코드 request->send(200, "text/plain;", msg);에서
+charset=utf-8을 추가하여 request->send(200, "text/plain; charset=utf-8", msg);변경하여 글자 깨짐 현상을 해결한다.
+
+---
+
+### 실습 결과
+
+<img src="https://github.com/user-attachments/assets/5b3529ef-e5e1-4d37-bc0a-74d3f3477b5b" width="300" height="300"/>
+
+![image](https://github.com/user-attachments/assets/da384755-3ece-42b1-8806-59fb8e06fb83)
+![image](https://github.com/user-attachments/assets/453c075c-57a9-457c-886d-1ea210716c0b)
+![image](https://github.com/user-attachments/assets/778fdeba-90f1-4526-92ad-dbe971cbd35b)
+
+<img src="https://github.com/user-attachments/assets/d225f36e-c638-4494-a1f0-27540121a316" width="450" height="450"/>
+
+![image](https://github.com/user-attachments/assets/6e3c2c81-92e9-46c8-89d5-327a6717aa20)
+![image](https://github.com/user-attachments/assets/c194d9a6-bb58-4c2a-bf91-e0f5f8e15ead)
+
+<img src="https://github.com/user-attachments/assets/2f84f80d-0f8e-408f-9b18-4b78d065b16b" width="450" height="450"/>
+
+이처럼 /2/on, /2/off 경로를 통해 GPIO 2번 핀을 ON/OFF 할 수 있다.
 
 > ## 느낀점
 이번 실습을 통해 ESP32가 Wi-Fi에 연결되어 웹 서버를 구동할 수 있음을 확인하였으며, HTML 기반의 간단한 웹 인터페이스를 통해 물리적 장치(내장 LED)를 제어할 수 있음을 체험했다. ESPAsyncWebServer 라이브러리를 사용함으로써 비동기 방식으로 빠르고 효율적인 웹 서버를 구현할 수 있다는 점도 장점이다.
