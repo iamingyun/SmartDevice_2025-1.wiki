@@ -12,7 +12,7 @@
 5. 데이터 백업: 데이터 손실로부터 데이터를 보호하고, 중요한 정보를 복구할 수 있는 안정성을 제공.
 
 ---
-# 실습 전 준비
+# 1. 실습 전 준비
 
 ## 1. Firebase 프로젝트 만들기
 * Firebase Realtime Database의 데이터를 ESP32에서 읽어와 이 정보를 가지고 내장 LED를 제어하는 실습을 해보자
@@ -76,3 +76,503 @@
 ### 1. "Firebase ESP32 Client by Mobizt"를 검색하고 설치한다.
 <img src="https://github.com/user-attachments/assets/e6ff9382-a889-4164-a288-c01a6334c4bd" width="400" height="400"/>
 
+---
+
+# 2. 실습
+## ✔ 실습1. Firebase를 활용한 LED 제어
+### 실습 코드
+```cpp
+#include <WiFi.h>
+#include <FirebaseESP32.h>
+
+//Provide the token generation process info.
+#include "addons/TokenHelper.h"
+//Provide the RTDB payload printing info and other helper functions.
+#include "addons/RTDBHelper.h"
+
+// Firebase 설정
+#define FIREBASE_HOST "your_firebase_host"
+#define FIREBASE_AUTH "your_firebase_auth"
+#define WIFI_SSID "your_wifi_ssid"
+#define WIFI_PASSWORD "your_wifi_password"
+
+// 내장 LED 핀 설정
+#define LED_PIN 2
+
+// Firebase 객체 생성
+FirebaseData firebaseData;
+
+FirebaseAuth auth;
+FirebaseConfig config;
+bool signupOK = false;
+unsigned long sendDataPrevMillis = 0;
+
+void setup_wifi() {
+  delay(10);
+  // Wi-Fi 네트워크에 연결 시작
+  Serial.println();
+  Serial.print("연결 중인 Wi-Fi: ");
+  Serial.println(WIFI_SSID);
+
+  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+
+  Serial.println("");
+  Serial.println("Wi-Fi 연결됨");
+  Serial.println("IP 주소: ");
+  Serial.println(WiFi.localIP());
+}
+
+void setup() {
+  // 시리얼 통신 초기화
+  Serial.begin(115200);
+
+  // WiFi 연결
+  setup_wifi();
+
+  // API 키를 할당합니다.(필수)
+  config.api_key = FIREBASE_AUTH;
+
+  //RTDB URL을 할당합니다.(필수)
+  config.database_url = FIREBASE_HOST;
+
+  /* Sign up */
+  if (Firebase.signUp(&config, &auth, "", "")){
+    Serial.println("ok");
+    signupOK = true;
+  }
+  else{
+    Serial.printf("%s\n", config.signer.signupError.message.c_str());
+  }
+
+  // 긴 실행 시간이 필요한 토큰 생성 작업을 위한 콜백 함수를 할당합니다.
+  config.token_status_callback = tokenStatusCallback; 
+
+  Firebase.begin(&config, &auth);
+  Firebase.reconnectWiFi(true);
+  // 내장 LED 핀 설정
+  pinMode(LED_PIN, OUTPUT);
+
+  // "/ledState" 경로를 0으로 초기화
+  if (Firebase.ready() && signupOK)
+  {
+    if (Firebase.setInt(firebaseData, "/ledState", 0)){
+      Serial.println("PASSED");
+      Serial.println("PATH: " + firebaseData.dataPath());
+      Serial.println("TYPE: " + firebaseData.dataType());
+    }
+    else {
+      Serial.println("FAILED");
+      Serial.println("REASON: " + firebaseData.errorReason());
+    }
+  }
+}
+void loop() {
+  // Firebase.ready() 함수는 인증 작업을 처리하기 위해 반복적으로 호출되어야 합니다.
+  if (Firebase.ready() && signupOK && \
+  (millis() - sendDataPrevMillis > 2000 || sendDataPrevMillis == 0))
+  {
+    sendDataPrevMillis = millis();
+
+    // Firebase에서 LED 상태 가져오기
+    int ledState = 0;
+    if (Firebase.getInt(firebaseData, "/ledState")) {
+      if (firebaseData.dataType() == "int") {
+        ledState = firebaseData.intData();
+        Serial.println(ledState);
+        if (ledState == 1) {
+          digitalWrite(LED_PIN, HIGH);
+        } else {
+          digitalWrite(LED_PIN, LOW);
+        }
+      }
+    }
+    else {
+        Serial.println(firebaseData.errorReason());
+    }
+  }
+}
+```
+
+### 실습 결과
+
+
+https://github.com/user-attachments/assets/913608cb-459e-4aec-86bd-d83db95feac1
+
+* Firebase의 ledState값이 0인지 1인지에 따라 ESP32의 내장 LED가 꺼지거나 켜지는 것을 볼 수 있다.
+
+---
+
+## ✔ 실습2. 빛 감지 센서값 읽기
+* 빛 감지 센서 값을 일정 시간 간격으로 읽어오는 실습을 해보자.
+
+### 🔍 실습을 위한 준비물
+* ESP32
+* ESP32 확장 실드
+* 빛 감지 센서
+
+### 🔹 회로 연결
+
+![image](https://github.com/user-attachments/assets/b047e631-cadc-4dd4-97a0-7323c78064b8)
+
+### 실습 코드
+
+```cpp
+int sensorPin = 34;
+int value = 0;
+
+void setup() {
+  Serial.begin(115200);
+}
+
+void loop() {
+  value = analogRead(sensorPin);
+
+  Serial.println(value);
+
+  delay(500);
+}
+```
+
+### 실습 결과
+
+https://github.com/user-attachments/assets/d57825b4-7b9f-4e4a-9c26-adcd31c8194e
+
+* 시리얼 모니터를 열고 값을 확인해보면, 빛 감지 센서를 가렸을 때 값이 감소하고 빛을 비추어 주면 값이 증가한다.
+
+---
+
+## ✔ 실습3. 타임스탬프 기반 데이터 로깅 및 빛 센서 측정
+
+* ESP32의 타임스탬프를 사용하여 Firebase 실시간 데이터베이스에 데이터 로깅하는 법을 알아보자.
+
+### 실습 코드
+
+```cpp
+#include <WiFi.h>
+#include <FirebaseESP32.h>
+
+// 토큰 생성 프로세스 정보 제공
+#include "addons/TokenHelper.h"
+// RTDB 페이로드 출력 정보 및 기타 도움 함수 제공
+#include "addons/RTDBHelper.h"
+
+// Firebase 설정
+#define FIREBASE_HOST "your_firebase_host"
+#define FIREBASE_AUTH "your_firebase_auth"
+#define WIFI_SSID "your_wifi_ssid"
+#define WIFI_PASSWORD "your_wifi_password"
+
+
+// Firebase 객체 정의
+FirebaseData fbdo;
+FirebaseAuth auth;
+FirebaseConfig config;
+bool signupOK = false;
+
+// 데이터베이스 주 경로
+String databasePath = "/room1";
+String sensorPath = "/lightsensor";
+String timePath = "/timestamp";
+
+/// 부모 노드 (현재 시간 정보로 매 루프마다 업데이트)
+String parentPath;
+
+int timestamp;
+FirebaseJson json;
+
+const char* ntpServer = "pool.ntp.org";
+
+// 빛 센서 핀
+int sensorPin = 34;
+
+// 타이머 변수 (새로운 측정 값을 20초마다 전송)
+unsigned long sendDataPrevMillis = 0;
+unsigned long timerDelay = 60000;  //1 minutes
+
+// WiFi 초기화
+void setup_wifi() {
+  delay(10);
+  // Wi-Fi 네트워크에 연결 시작
+  Serial.println();
+  Serial.print("연결 중인 Wi-Fi: ");
+  Serial.println(WIFI_SSID);
+
+  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+
+  Serial.println("");
+  Serial.println("Wi-Fi 연결됨");
+  Serial.println("IP 주소: ");
+  Serial.println(WiFi.localIP());
+}
+// 현재 epoch 시간을 가져오는 함수
+unsigned long getTime() {
+  time_t now;
+  struct tm timeinfo;
+  if (!getLocalTime(&timeinfo)) {
+    //Serial.println("Failed to obtain time");
+    return (0);
+  }
+  time(&now);
+  return now;
+}
+
+void setup() {
+  Serial.begin(115200);
+
+  // WiFi 연결
+  setup_wifi();
+  configTime(0, 0, ntpServer);
+
+  // API 키 할당 (필수)
+  config.api_key = FIREBASE_AUTH;
+
+  // RTDB URL 할당 (필수)
+  config.database_url = FIREBASE_HOST;
+
+  Firebase.reconnectWiFi(true);
+  fbdo.setResponseSize(4096);
+
+  /* 회원 가입 */
+  if (Firebase.signUp(&config, &auth, "", "")) {
+    Serial.println("ok");
+    signupOK = true;
+  } else {
+    Serial.printf("%s\n", config.signer.signupError.message.c_str());
+  }
+
+  // 장기 실행 토큰 생성 작업에 대한 콜백 함수 할당
+  config.token_status_callback = tokenStatusCallback;
+
+  // 토큰 생성 최대 재시도 횟수 할당
+  config.max_token_generation_retry = 5;
+
+  // Firebase 인증 및 설정과 함께 라이브러리 초기화
+  Firebase.begin(&config, &auth);
+}
+
+void loop() {
+
+  // Send new readings to database
+  if (Firebase.ready() && signupOK
+      && (millis() - sendDataPrevMillis > timerDelay
+          || sendDataPrevMillis == 0)) {
+    sendDataPrevMillis = millis();
+
+    // 현재 타임스탬프 가져오기
+    timestamp = getTime();
+    Serial.print("time: ");
+    Serial.println(timestamp);
+
+    parentPath = databasePath + "/" + String(timestamp);
+
+    json.set(sensorPath.c_str(), String(analogRead(sensorPin)));
+    json.set(timePath, String(timestamp));
+    Serial.println("Set json... ");
+    if (Firebase.setJSON(fbdo, parentPath.c_str(), json))
+      Serial.println("ok");
+    else
+      Serial.println(fbdo.errorReason());
+  }
+}
+```
+
+### 실습 결과
+![image](https://github.com/user-attachments/assets/df06a953-5c2c-47a2-a2d4-481cf1a8f919)
+
+* Firebase 데이터베이스에서 room1 폴더에 20초마다 새로운 노드가 생기는 것을 확인할 수 있다.
+
+---
+
+## ✔ 실습4. 웹 앱 구현 및 데이터 시각화
+* ESP32에 시간대별로 저장된 빛 센서의 변화량을 실시간으로 표시해주는 앱을 만들어보자.
+
+### 1. "ESP32-LIGHT-SENSOR" 프로젝트 생성 및 클릭.
+![image](https://github.com/user-attachments/assets/d8016ffa-a6fe-479f-8251-5633231e6f01)
+
+### 2. 웹 앱 아이콘을 선택하여 앱 설정으로 진입한다.
+![image](https://github.com/user-attachments/assets/89cddf40-dc8b-4027-901d-970b345af4c4)
+
+### 3. 앱 이름을 정해주고 "앱 등록"을 클릭한다.
+![image](https://github.com/user-attachments/assets/c69eb4b4-26be-4566-bdc2-2c87841fcfc2)
+
+### 4. "<script>태그 사용"을 선택 후 콘솔로 이동 클릭.
+
+![image](https://github.com/user-attachments/assets/47006aa6-fa7f-4c31-a882-d14a39f34499)
+
+### 실습 코드
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <title>ESP 데이터 기록 Firebase 앱</title>
+    <style>
+        #chart_div {
+            width: 1200px;
+            height: 500px;
+        }
+
+        #gauge_div {
+            height: 300px;
+        }
+
+        div {
+            display: table;
+            margin-right: auto;
+            margin-left: auto;
+        }
+    </style>
+    <!-- Firebase SDK 포함 -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+
+    <!-- 필요한 Firebase 기능만 포함 -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+    <script>
+    // 웹 앱의 Firebase 구성
+ const firebaseConfig = {
+    apiKey: "AIzaSyDrJa0Qa7hLSShla3b2ExdgkTgaJ26prOw",
+    authDomain: "esp32-light-sensor-f53ef.firebaseapp.com",
+    databaseURL: "https://esp32-light-sensor-f53ef-default-rtdb.firebaseio.com/",
+    projectId: "esp32-light-sensor-f53ef",
+    storageBucket: "esp32-light-sensor-f53ef.firebasestorage.app",
+    messagingSenderId: "303755532549",
+    appId: "1:303755532549:web:ce5d5b2862d87f2dc0bf6c"
+  };
+
+    // Firebase 초기화
+firebase.initializeApp(firebaseConfig);
+
+    // 인증과 데이터베이스 참조 생성
+    const auth = firebase.auth();
+    const db = firebase.database();
+    </script>
+</head>
+<body>
+    <!-- 차트를 위한 컨테이너 -->
+    <div>
+        <div id="chart_div"></div>
+    </div>
+    <div>
+        <div id="gauge_div"></div>
+    </div>
+    <script type="text/javascript"
+            src="https://www.gstatic.com/charts/loader.js"></script>
+    <script>
+        // 현재 차트 패키지 로드
+        google.charts.load('current', {
+        packages: ['corechart', 'line', 'gauge'],
+        });
+		    // API가 로드되었을 때 콜백 함수 설정
+    google.charts.setOnLoadCallback(drawChart);
+
+    function drawChart() {
+    // 기본 값으로 데이터 객체 생성
+    let data = google.visualization.arrayToDataTable([
+    ['Time', 'Light Sensor'],
+    ["00:00", 0],
+    ]);
+
+    let gauge_data = google.visualization.arrayToDataTable([
+    ['Light Sensor'],
+    [0],
+    ]);
+
+    // 제목, 색상 등이 포함된 옵션 객체 생성
+    let options = {
+    max: 2048, //4096,
+    hAxis: {
+    //textPosition: 'none',
+    },
+    vAxis: {
+
+    },
+    };
+
+    // 차트 그리기
+    let chart = new google.visualization.LineChart(
+    document.getElementById('chart_div')
+    );
+    chart.draw(data, options);
+
+    let gauge_chart = new google.visualization.Gauge(
+        document.getElementById('gauge_div')
+    );
+    gauge_chart.draw(gauge_data, options);
+
+    // 데이터베이스 경로
+    var dbPath = 'room1';
+
+    // 데이터베이스 참조
+    var dbRef = firebase.database().ref(dbPath);
+
+    // 표시할 최대 데이터 행 수
+    let maxDatas = 50;
+
+    // 최신 측정값 가져와서 차트에 표시 (표시되는 측정값 수는 chartRange 값에 해당)
+    dbRef.orderByKey().limitToLast(maxDatas).on('child_added', snapshot =>{
+    var jsonData = snapshot.toJSON(); // 예: {lightsensor: 2502, timestamp:1641317355}
+
+    // 값 저장
+    var lightsensor = Number(jsonData.lightsensor);
+    var timestamp = epochToDateTime(jsonData.timestamp);
+
+    // 차트에 값 표시
+    if (data.getNumberOfRows() > maxDatas) {
+    data.removeRows(0, data.getNumberOfRows() - maxDatas);
+    }
+    data.addRow([timestamp, lightsensor]);
+    chart.draw(data, options);
+
+    gauge_data.setValue(0, 0, lightsensor);
+    gauge_chart.draw(gauge_data, options);
+    });
+    }
+    // 에포크 Time을 JavaScript Date 객체로 변환
+    function epochToJsDate(epochTime){
+    return new Date(epochTime*1000);
+    }
+
+    // Time을 사람이 읽을 수 있는 형식 (HH:MM)으로 변환
+    function epochToDateTime(epochTime) {
+    var epochDate = new Date(epochToJsDate(epochTime));
+    var dateTime =
+    ("00" + epochDate.getHours()).slice(-2) +
+    ":" +
+    ("00" + epochDate.getMinutes()).slice(-2);
+    return dateTime;
+    }
+    </script>
+</body>
+</html>
+```
+
+### ⚠️ 주의사항
+* 메모장이나 기타 편집기에서 HTML, JAVA SCRIPT 코드를 작성한 뒤, index.html로 저장해서 chrome 등 브라우저 창에서 열어준다.
+
+### 실습 결과
+
+![image](https://github.com/user-attachments/assets/9d9b5024-319d-43b5-8f65-bd72483e783a)
+* ESP32에서 보내서 Firebase에 저장되는 데이터들이 실시간으로 그래프로 그려지는 것을 관찰할 수 있다.
+
+---
+
+## ✔ 실습5. Firebase Hosting을 통한 웹 배포
+Firebase 웹 앱을 어디서나 접속하여 조회할 수 있도록 웹사이트 호스팅을 해보자.
+
+### 1. 
