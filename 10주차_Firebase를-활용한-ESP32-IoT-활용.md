@@ -79,8 +79,11 @@
 ---
 
 # 2. 실습
-## ✔ 실습1. Firebase를 활용한 LED 제어
+
+# ✔ 실습1. Firebase를 활용한 LED 제어
+
 ### 실습 코드
+
 ```cpp
 #include <WiFi.h>
 #include <FirebaseESP32.h>
@@ -198,7 +201,7 @@ void loop() {
 }
 ```
 
-### 실습 결과
+## 실습 결과
 
 
 https://github.com/user-attachments/assets/913608cb-459e-4aec-86bd-d83db95feac1
@@ -207,7 +210,7 @@ https://github.com/user-attachments/assets/913608cb-459e-4aec-86bd-d83db95feac1
 
 ---
 
-## ✔ 실습2. 빛 감지 센서값 읽기
+# ✔ 실습2. 빛 감지 센서값 읽기
 * 빛 감지 센서 값을 일정 시간 간격으로 읽어오는 실습을 해보자.
 
 ### 🔍 실습을 위한 준비물
@@ -238,7 +241,7 @@ void loop() {
 }
 ```
 
-### 실습 결과
+## 실습 결과
 
 https://github.com/user-attachments/assets/d57825b4-7b9f-4e4a-9c26-adcd31c8194e
 
@@ -246,7 +249,7 @@ https://github.com/user-attachments/assets/d57825b4-7b9f-4e4a-9c26-adcd31c8194e
 
 ---
 
-## ✔ 실습3. 타임스탬프 기반 데이터 로깅 및 빛 센서 측정
+# ✔ 실습3. 타임스탬프 기반 데이터 로깅 및 빛 센서 측정
 
 * ESP32의 타임스탬프를 사용하여 Firebase 실시간 데이터베이스에 데이터 로깅하는 법을 알아보자.
 
@@ -386,14 +389,14 @@ void loop() {
 }
 ```
 
-### 실습 결과
+## 실습 결과
 ![image](https://github.com/user-attachments/assets/df06a953-5c2c-47a2-a2d4-481cf1a8f919)
 
 * Firebase 데이터베이스에서 room1 폴더에 20초마다 새로운 노드가 생기는 것을 확인할 수 있다.
 
 ---
 
-## ✔ 실습4. 웹 앱 구현 및 데이터 시각화
+# ✔ 실습4. 웹 앱 구현 및 데이터 시각화
 * ESP32에 시간대별로 저장된 빛 센서의 변화량을 실시간으로 표시해주는 앱을 만들어보자.
 
 ### 1. "ESP32-LIGHT-SENSOR" 프로젝트 생성 및 클릭.
@@ -565,14 +568,54 @@ firebase.initializeApp(firebaseConfig);
 ### ⚠️ 주의사항
 * 메모장이나 기타 편집기에서 HTML, JAVA SCRIPT 코드를 작성한 뒤, index.html로 저장해서 chrome 등 브라우저 창에서 열어준다.
 
-### 실습 결과
+## 실습 결과
 
 ![image](https://github.com/user-attachments/assets/9d9b5024-319d-43b5-8f65-bd72483e783a)
 * ESP32에서 보내서 Firebase에 저장되는 데이터들이 실시간으로 그래프로 그려지는 것을 관찰할 수 있다.
 
 ---
 
-## ✔ 실습5. Firebase Hosting을 통한 웹 배포
+# ✔ 실습5. Firebase Hosting을 통한 웹 배포
 Firebase 웹 앱을 어디서나 접속하여 조회할 수 있도록 웹사이트 호스팅을 해보자.
 
-### 1. 
+### 1. https://firebase.google.com/docs/cli?hl=ko 에서 CLI 실행 파일을 다운로드 받는다.
+![image](https://github.com/user-attachments/assets/93188761-438b-4fd3-b584-8173eb71b306)
+
+### 2. 실행하면 Firebase 로그인 메시지가 발생하고, 로그인이 완료되면 Firebase 프롬프트를 사용할 수 있게 된다.
+
+### 3. 프롬프트에 아래 명령어를 입력한다.
+![image](https://github.com/user-attachments/assets/0490d332-cb6d-4779-bae0-26f9ef5804fe)
+
+### 4. 다음 명령어를 실행하여 Firebase 프로젝트 리스트 확인과 hosting 설정을 진행한다.
+`firebase projects:list`(리스트 확인) > `firebase init` > "Are you ready to proceed?" 라는 질문에 `yes` 입력 > `Hosting` 선택
+![image](https://github.com/user-attachments/assets/5c8b616f-18e4-4e07-ac22-3ae51f655a0b)
+
+`Use an existing project`선택 > 화살표 키로 `ESP32-LIGHT-SENSOR` 선택 후 엔터 > 호스팅 설정은 기본값을 사용할 예정이므로 다음 질문에 모두 엔터 쳐서 종료
+
+* What do you want to use as your public directory? (public) <엔터>
+* Configure as a single-page app (rewrite all urls to /index.html)? (y/N) <엔터>
+* Set up automatic builds and deploys with GitHub (y/N) <엔터>
+
+실습4에서 작성한 index.html을 `d:\project\public` 폴더로 복사한다.
+
+프롬프트 창에서 `firebase deploy`(웹 앱 호스팅) 입력
+
+![image](https://github.com/user-attachments/assets/1df55a86-adab-4002-be90-c28020a9e845)
+
+### 5. Hosting URL에 있는 주소를 복사 붙여넣기하여 결과를 본다.
+
+## 실습 결과
+![스크린샷 2025-05-18 000459](https://github.com/user-attachments/assets/683f453a-5fdb-49ec-a069-8e4374a5be23)
+* CLI화면에 표시된 Hosting URL을 브라우저에 입력해주면 세계 어디서나 ESP32에서 보내는 빛 센서값을 모니터링할 수 있다.
+
+---
+
+> ## 느낀점
+
+오늘 실습을 통해 IoT 시스템에서 클라우드(Firebase)를 활용한 데이터 저장, 제어, 시각화 전반의 흐름을 실질적으로 이해할 수 있었다. 단순히 센서 데이터를 읽는 데 그치지 않고, 이를 Firebase Realtime Database에 저장하고, 저장된 값을 바탕으로 ESP32의 내장 LED를 제어하거나 실시간 그래프를 통해 시각화하는 등 다양한 기능을 구현해보며 **IoT와 클라우드가 어떻게 유기적으로 연결되는지를 몸소 체험할 수 있었다.**
+
+특히 Firebase 프로젝트 생성부터 인증 등록, 웹 API 키 획득까지의 설정 과정을 직접 해보면서 Firebase의 구성 요소와 동작 원리를 알게 되었고, **ledState 값에 따라 ESP32의 LED가 켜지고 꺼지는 것을 확인했을 때 즉각적인 반응을 눈으로 보면서 IoT 제어의 기본 개념을 명확히 이해할 수 있었다.**
+
+또한 빛 감지 센서를 이용해 실시간 데이터를 수집하고, 이를 타임스탬프를 기준으로 Firebase에 주기적으로 저장하는 로깅 실습에서는, 데이터가 정해진 구조에 맞게 저장되고 이를 기반으로 **시간 흐름에 따른 센서값 변화 추이를 추적할 수 있다는 점에서 매우 인상 깊었다.** 마지막으로 Firebase Hosting 기능을 이용해 **웹 앱을 실제 배포하고, 브라우저에서 전 세계 어디서나 접속해 데이터를 시각화할 수 있었던 점은 IoT 서비스가 얼마나 쉽게 구현 가능한지를 보여주는 좋은 사례였다고 생각한다.**
+
+이번 실습은 단순한 프로그래밍을 넘어, **IoT 시스템 전체를 설계하고 구성하는 능력**을 키우는 데 큰 도움이 되었고, 향후 다양한 센서를 활용한 응용 프로젝트에 자신감을 갖게 되었다.
